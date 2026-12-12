@@ -1,1 +1,7 @@
-powershell: Format-Hex .\tests\output.bin
+запуск ассемблера: x64\Debug\prog.exe tests\copy.csv tests\copy.bin --test
+ 
+запуск интерпретатора: x64\Interpreter\interpreter.exe tests\copy.bin tests\memory.xml 100 201
+
+запуск всех тестов: run.bat
+
+получившийся xml файл хранится в папке tests/memory.xml

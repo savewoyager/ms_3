@@ -1,19 +1,27 @@
-echo off
+@echo off
 chcp 65001 > nul
 setlocal
 
 set "EXE=%~dp0x64\Debug\prog.exe"
+set "INTERP=%~dp0x64\Interpreter\interpreter.exe"
 set "TESTS=%~dp0tests"
-echo
+
 if not exist "%EXE%" (
-    echo ERROR: Executable not found!
-    echo Build the project in Visual Studio first.
+    echo ERROR: Assembler executable not found!
+    echo Build the Debug configuration in Visual Studio first.
+    pause
+    exit /b 1
+)
+
+if not exist "%INTERP%" (
+    echo ERROR: Interpreter executable not found!
+    echo Build the Interpreter configuration in Visual Studio first.
     pause
     exit /b 1
 )
 
 set /a PASSED=0
-set /a TOTAL=5
+set /a TOTAL=6
 
 call :run_test "PUSH" "push.csv"
 if errorlevel 1 goto failed
@@ -30,6 +38,13 @@ if errorlevel 1 goto failed
 call :run_test "FULL PROGRAM" "program.csv"
 if errorlevel 1 goto failed
 
+call :run_interpreter_test
+if errorlevel 1 goto failed
+
+echo.
+echo ==========================================
+echo ALL TESTS PASSED: %PASSED%/%TOTAL%
+echo ==========================================
 pause
 exit /b 0
 
@@ -40,3 +55,58 @@ echo TEST: %~1
 echo ------------------------------------------
 
 "%EXE%" "%TESTS%\%~2" "%TESTS%\output.bin" --test
+
+if errorlevel 1 (
+    echo TEST FAILED: %~1
+    exit /b 1
+)
+
+set /a PASSED+=1
+echo TEST PASSED: %~1
+exit /b 0
+
+:run_interpreter_test
+echo.
+echo ------------------------------------------
+echo TEST: INTERPRETER - ARRAY COPY
+echo ------------------------------------------
+
+"%EXE%" "%TESTS%\copy.csv" "%TESTS%\copy.bin" --test
+if errorlevel 1 (
+    echo ASSEMBLY FAILED!
+    exit /b 1
+)
+
+"%INTERP%" "%TESTS%\copy.bin" "%TESTS%\memory.xml" 100 201
+if errorlevel 1 (
+    echo INTERPRETER FAILED!
+    exit /b 1
+)
+
+findstr /R /C:address.*100.*11 "%TESTS%\memory.xml" > nul
+if errorlevel 1 goto xml_failed
+
+findstr /R /C:address.*101.*22 "%TESTS%\memory.xml" > nul
+if errorlevel 1 goto xml_failed
+
+findstr /R /C:address.*200.*11 "%TESTS%\memory.xml" > nul
+if errorlevel 1 goto xml_failed
+
+findstr /R /C:address.*201.*22 "%TESTS%\memory.xml" > nul
+if errorlevel 1 goto xml_failed
+
+set /a PASSED+=1
+echo INTERPRETER TEST PASSED!
+exit /b 0
+
+:xml_failed
+echo XML MEMORY CHECK FAILED!
+exit /b 1
+
+:failed
+echo.
+echo ==========================================
+echo TESTS FAILED: %PASSED%/%TOTAL%
+echo ==========================================
+pause
+exit /b 1
