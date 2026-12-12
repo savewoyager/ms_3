@@ -1,0 +1,1 @@
+тест: x64\Debug\prog.exe tests\program.csv tests\output.bin --test
