@@ -23,7 +23,9 @@ build/
 *.ilk
 *.pch
 *.ipch
-
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
 # Temporary files
 *.log
 *.tmp
