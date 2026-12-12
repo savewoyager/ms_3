@@ -21,7 +21,7 @@ if not exist "%INTERP%" (
 )
 
 set /a PASSED=0
-set /a TOTAL=6
+set /a TOTAL=7
 
 call :run_test "PUSH" "push.csv"
 if errorlevel 1 goto failed
@@ -40,7 +40,8 @@ if errorlevel 1 goto failed
 
 call :run_interpreter_test
 if errorlevel 1 goto failed
-
+call :run_bswap_test
+if errorlevel 1 goto failed
 echo.
 echo ==========================================
 echo ALL TESTS PASSED: %PASSED%/%TOTAL%
@@ -102,7 +103,37 @@ exit /b 0
 :xml_failed
 echo XML MEMORY CHECK FAILED!
 exit /b 1
+:run_bswap_test
+echo.
+echo ------------------------------------------
+echo TEST: BSWAP - MEMORY SWAP
+echo ------------------------------------------
 
+"%EXE%" "%TESTS%\bswap_test.csv" "%TESTS%\bswap_test.bin" --test
+if errorlevel 1 (
+    echo ASSEMBLY FAILED!
+    exit /b 1
+)
+
+"%INTERP%" "%TESTS%\bswap_test.bin" "%TESTS%\bswap_memory.xml" 318 360
+if errorlevel 1 (
+    echo INTERPRETER FAILED!
+    exit /b 1
+)
+
+findstr /R /C:address.*318.*222 "%TESTS%\bswap_memory.xml" > nul
+if errorlevel 1 goto bswap_xml_failed
+
+findstr /R /C:address.*360.*111 "%TESTS%\bswap_memory.xml" > nul
+if errorlevel 1 goto bswap_xml_failed
+
+set /a PASSED+=1
+echo BSWAP TEST PASSED!
+exit /b 0
+
+:bswap_xml_failed
+echo BSWAP XML CHECK FAILED!
+exit /b 1
 :failed
 echo.
 echo ==========================================

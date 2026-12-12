@@ -1,4 +1,4 @@
-#include <iostream>
+п»ї#include <iostream>
 #include <fstream>
 #include <vector>
 #include <string>
@@ -11,22 +11,22 @@ using namespace std;
 
 const size_t MEMORY_SIZE = 1 << 20;
 
-// Машинный код программы
+// РњР°С€РёРЅРЅС‹Р№ РєРѕРґ РїСЂРѕРіСЂР°РјРјС‹
 vector<uint8_t> instructionMemory;
 
-// Память данных
+// РџР°РјСЏС‚СЊ РґР°РЅРЅС‹С…
 vector<uint32_t> dataMemory(MEMORY_SIZE, 0);
 
-// Стек
+// РЎС‚РµРє
 vector<uint32_t> stackMemory;
 
-// Считывание бинарного файла
+// РЎС‡РёС‚С‹РІР°РЅРёРµ Р±РёРЅР°СЂРЅРѕРіРѕ С„Р°Р№Р»Р°
 void loadProgram(const string& filename)
 {
     ifstream file(filename, ios::binary);
 
     if (!file.is_open())
-        throw runtime_error("Не удалось открыть бинарный файл");
+        throw runtime_error("РќРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РєСЂС‹С‚СЊ Р±РёРЅР°СЂРЅС‹Р№ С„Р°Р№Р»");
 
     vector<char> buffer(
         (istreambuf_iterator<char>(file)),
@@ -34,32 +34,32 @@ void loadProgram(const string& filename)
     );
 
     if (buffer.empty())
-        throw runtime_error("Бинарный файл пуст");
+        throw runtime_error("Р‘РёРЅР°СЂРЅС‹Р№ С„Р°Р№Р» РїСѓСЃС‚");
 
     instructionMemory.clear();
 
     for (unsigned char byte : buffer)
         instructionMemory.push_back(byte);
 
-    cout << "Программа загружена.\n";
-    cout << "Размер программы: "
-        << instructionMemory.size() << " байт\n";
+    cout << "РџСЂРѕРіСЂР°РјРјР° Р·Р°РіСЂСѓР¶РµРЅР°.\n";
+    cout << "Р Р°Р·РјРµСЂ РїСЂРѕРіСЂР°РјРјС‹: "
+        << instructionMemory.size() << " Р±Р°Р№С‚\n";
 }
 
-// Получение байта из памяти команд
+// РџРѕР»СѓС‡РµРЅРёРµ Р±Р°Р№С‚Р° РёР· РїР°РјСЏС‚Рё РєРѕРјР°РЅРґ
 uint8_t readByte(size_t& pc)
 {
     if (pc >= instructionMemory.size())
-        throw runtime_error("Выход за границы памяти команд");
+        throw runtime_error("Р’С‹С…РѕРґ Р·Р° РіСЂР°РЅРёС†С‹ РїР°РјСЏС‚Рё РєРѕРјР°РЅРґ");
 
     return instructionMemory[pc++];
 }
 
-// Получение элемента со стека
+// РџРѕР»СѓС‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р° СЃРѕ СЃС‚РµРєР°
 uint32_t popStack()
 {
     if (stackMemory.empty())
-        throw runtime_error("Ошибка: стек пуст");
+        throw runtime_error("РћС€РёР±РєР°: СЃС‚РµРє РїСѓСЃС‚");
 
     uint32_t value = stackMemory.back();
     stackMemory.pop_back();
@@ -67,14 +67,14 @@ uint32_t popStack()
     return value;
 }
 
-// Проверка адреса памяти
+// РџСЂРѕРІРµСЂРєР° Р°РґСЂРµСЃР° РїР°РјСЏС‚Рё
 void checkAddress(uint64_t address)
 {
     if (address >= MEMORY_SIZE)
-        throw runtime_error("Выход за границы памяти данных");
+        throw runtime_error("Р’С‹С…РѕРґ Р·Р° РіСЂР°РЅРёС†С‹ РїР°РјСЏС‚Рё РґР°РЅРЅС‹С…");
 }
 
-// Выполнение программы
+// Р’С‹РїРѕР»РЅРµРЅРёРµ РїСЂРѕРіСЂР°РјРјС‹
 void executeProgram()
 {
     size_t pc = 0;
@@ -118,15 +118,15 @@ void executeProgram()
 
             stackMemory.push_back(value);
 
-            cout << "LOAD: адрес " << address
-                << ", значение " << value << '\n';
+            cout << "LOAD: Р°РґСЂРµСЃ " << address
+                << ", Р·РЅР°С‡РµРЅРёРµ " << value << '\n';
         }
 
         // STORE
         else if (opcode == 87)
         {
-            // Сначала снимаем адрес,
-            // затем значение для записи.
+            // РЎРЅР°С‡Р°Р»Р° СЃРЅРёРјР°РµРј Р°РґСЂРµСЃ,
+            // Р·Р°С‚РµРј Р·РЅР°С‡РµРЅРёРµ РґР»СЏ Р·Р°РїРёСЃРё.
             uint32_t address = popStack();
             uint32_t value = popStack();
 
@@ -134,25 +134,43 @@ void executeProgram()
 
             dataMemory[address] = value;
 
-            cout << "STORE: адрес " << address
-                << ", значение " << value << '\n';
+            cout << "STORE: Р°РґСЂРµСЃ " << address
+                << ", Р·РЅР°С‡РµРЅРёРµ " << value << '\n';
         }
+        else if (opcode == 218) // BSWAP
+        {
+            uint64_t packed = 0;
 
+            for (int i = 0; i < 5; i++)
+            {
+                packed |= static_cast<uint64_t>(readByte(pc)) << (i * 8);
+            }
+
+            uint32_t b = packed & 0xFFFFF;
+            uint32_t c = (packed >> 20) & 0xFFFFF;
+
+            checkAddress(b);
+            checkAddress(c);
+
+            swap(dataMemory[b], dataMemory[c]);
+
+            cout << "BSWAP: Р°РґСЂРµСЃР° " << b << " Рё " << c << '\n';
+        }
         else
         {
             throw runtime_error(
-                "Неизвестный или пока не реализованный код команды: "
+                "РќРµРёР·РІРµСЃС‚РЅС‹Р№ РёР»Рё РїРѕРєР° РЅРµ СЂРµР°Р»РёР·РѕРІР°РЅРЅС‹Р№ РєРѕРґ РєРѕРјР°РЅРґС‹: "
                 + to_string(opcode)
             );
         }
     }
 
-    cout << "\nВыполнение завершено.\n";
-    cout << "Количество команд: " << commandCount << '\n';
-    cout << "Элементов в стеке: " << stackMemory.size() << '\n';
+    cout << "\nР’С‹РїРѕР»РЅРµРЅРёРµ Р·Р°РІРµСЂС€РµРЅРѕ.\n";
+    cout << "РљРѕР»РёС‡РµСЃС‚РІРѕ РєРѕРјР°РЅРґ: " << commandCount << '\n';
+    cout << "Р­Р»РµРјРµРЅС‚РѕРІ РІ СЃС‚РµРєРµ: " << stackMemory.size() << '\n';
 }
 
-// Сохранение диапазона памяти в XML
+// РЎРѕС…СЂР°РЅРµРЅРёРµ РґРёР°РїР°Р·РѕРЅР° РїР°РјСЏС‚Рё РІ XML
 void saveMemoryXML(
     const string& filename,
     uint32_t startAddress,
@@ -161,7 +179,7 @@ void saveMemoryXML(
     ofstream file(filename);
 
     if (!file.is_open())
-        throw runtime_error("Не удалось создать XML-файл");
+        throw runtime_error("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ XML-С„Р°Р№Р»");
 
     file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
     file << "<memory>\n";
@@ -178,24 +196,24 @@ void saveMemoryXML(
     file << "</memory>\n";
 
     if (!file)
-        throw runtime_error("Ошибка записи XML-файла");
+        throw runtime_error("РћС€РёР±РєР° Р·Р°РїРёСЃРё XML-С„Р°Р№Р»Р°");
 
-    cout << "\nДамп памяти сохранён: " << filename << '\n';
+    cout << "\nР”Р°РјРї РїР°РјСЏС‚Рё СЃРѕС…СЂР°РЅС‘РЅ: " << filename << '\n';
 }
 
-// Преобразование аргумента в число
+// РџСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёРµ Р°СЂРіСѓРјРµРЅС‚Р° РІ С‡РёСЃР»Рѕ
 uint32_t parseArgument(const string& value)
 {
     size_t position = 0;
     unsigned long long number = stoull(value, &position);
 
     if (position != value.size() || number >= MEMORY_SIZE)
-        throw runtime_error("Некорректный адрес памяти");
+        throw runtime_error("РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ Р°РґСЂРµСЃ РїР°РјСЏС‚Рё");
 
     return static_cast<uint32_t>(number);
 }
 
-// Точка входа
+// РўРѕС‡РєР° РІС…РѕРґР°
 int main(int argc, char* argv[])
 {
     SetConsoleCP(65001);
@@ -203,7 +221,7 @@ int main(int argc, char* argv[])
 
     if (argc != 5)
     {
-        cout << "Использование:\n";
+        cout << "РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ:\n";
         cout << "interpreter.exe <input.bin> <output.xml> "
             << "<start_address> <end_address>\n";
 
@@ -219,11 +237,11 @@ int main(int argc, char* argv[])
         uint32_t endAddress = parseArgument(argv[4]);
 
         if (startAddress > endAddress)
-            throw runtime_error("Начальный адрес больше конечного");
+            throw runtime_error("РќР°С‡Р°Р»СЊРЅС‹Р№ Р°РґСЂРµСЃ Р±РѕР»СЊС€Рµ РєРѕРЅРµС‡РЅРѕРіРѕ");
 
         loadProgram(inputFile);
 
-        cout << "\nВыполнение программы:\n";
+        cout << "\nР’С‹РїРѕР»РЅРµРЅРёРµ РїСЂРѕРіСЂР°РјРјС‹:\n";
         cout << "-----------------------------\n";
 
         executeProgram();
@@ -232,7 +250,7 @@ int main(int argc, char* argv[])
     }
     catch (const exception& e)
     {
-        cerr << "\nОшибка интерпретатора: "
+        cerr << "\nРћС€РёР±РєР° РёРЅС‚РµСЂРїСЂРµС‚Р°С‚РѕСЂР°: "
             << e.what() << '\n';
 
         return 1;

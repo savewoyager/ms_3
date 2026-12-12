@@ -1,7 +1,7 @@
-запуск ассемблера: x64\Debug\prog.exe tests\copy.csv tests\copy.bin --test
+запуск ассемблера: x64\Debug\prog.exe tests\bswap_test.csv tests\bswap_test.bin --test
  
-запуск интерпретатора: x64\Interpreter\interpreter.exe tests\copy.bin tests\memory.xml 100 201
+запуск интерпретатора: x64\Interpreter\interpreter.exe tests\bswap_test.bin tests\bswap_memory.xml 318 360
 
 запуск всех тестов: run.bat
 
-получившийся xml файл хранится в папке tests/memory.xml
+получившийся xml файл хранится в папке tests/bswap_memory.xml
