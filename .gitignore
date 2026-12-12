@@ -26,6 +26,7 @@ build/
 *.vcxproj
 *.vcxproj.filters
 *.vcxproj.user
+*.sln
 # Temporary files
 *.log
 *.tmp
