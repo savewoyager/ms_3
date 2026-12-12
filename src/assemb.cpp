@@ -1,4 +1,4 @@
-
+#include <iomanip>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -196,7 +196,116 @@ void printProgram(const vector<Instruction>& program)
     cout << "Всего команд: " << program.size() << '\n';
 }
 
-// Точка входа
+
+// Преобразование одной команды в машинный код
+vector<uint8_t> encodeInstruction(const Instruction& instruction)
+{
+    vector<uint8_t> bytes;
+
+    // Поле A
+    bytes.push_back(instruction.opcode);
+
+    if (instruction.name == "PUSH")
+    {
+        // 14 бит поля B
+        bytes.push_back(instruction.b & 0xFF);
+        bytes.push_back((instruction.b >> 8) & 0x3F);
+    }
+    else if (instruction.name == "LOAD")
+    {
+        // 16 бит поля B
+        bytes.push_back(instruction.b & 0xFF);
+        bytes.push_back((instruction.b >> 8) & 0xFF);
+    }
+    else if (instruction.name == "BSWAP")
+    {
+        // Поля B и C упаковываются подряд:
+        // B занимает 20 бит, C занимает следующие 20 бит.
+        uint64_t packed = instruction.b |
+            (static_cast<uint64_t>(instruction.c) << 20);
+
+        for (int i = 0; i < 5; i++)
+        {
+            bytes.push_back((packed >> (i * 8)) & 0xFF);
+        }
+    }
+
+    return bytes;
+}
+
+// Преобразование всей программы в машинный код
+vector<uint8_t> encodeProgram(const vector<Instruction>& program)
+{
+    vector<uint8_t> machineCode;
+
+    for (const Instruction& instruction : program)
+    {
+        vector<uint8_t> bytes = encodeInstruction(instruction);
+
+        machineCode.insert(
+            machineCode.end(),
+            bytes.begin(),
+            bytes.end()
+        );
+    }
+
+    return machineCode;
+}
+
+// Запись машинного кода в бинарный файл
+void writeBinary(const string& filename,
+    const vector<uint8_t>& machineCode)
+{
+    ofstream file(filename, ios::binary);
+
+    if (!file.is_open())
+        throw runtime_error("Не удалось создать бинарный файл: " + filename);
+
+    file.write(
+        reinterpret_cast<const char*>(machineCode.data()),
+        machineCode.size()
+    );
+
+    if (!file)
+        throw runtime_error("Ошибка записи бинарного файла");
+
+    file.close();
+}
+
+// Вывод машинного кода в шестнадцатеричном формате
+void printMachineCode(const vector<Instruction>& program)
+{
+    cout << "\nМашинный код\n";
+    cout << "=====================================\n";
+
+    size_t offset = 0;
+
+    for (size_t i = 0; i < program.size(); i++)
+    {
+        vector<uint8_t> bytes = encodeInstruction(program[i]);
+
+        cout << program[i].name << ": ";
+
+        for (uint8_t byte : bytes)
+        {
+            cout << uppercase << hex
+                << setw(2) << setfill('0')
+                << static_cast<int>(byte) << " ";
+
+            offset++;
+        }
+
+        cout << dec << setfill(' ') << '\n';
+    }
+
+    cout << "=====================================\n";
+    cout << "Размер машинного кода: "
+        << offset << " байт\n";
+}
+
+
+
+
 int main(int argc, char* argv[])
 {
     SetConsoleCP(65001);
@@ -222,9 +331,22 @@ int main(int argc, char* argv[])
     {
         vector<Instruction> program = assemble(inputFile);
 
+        // Первый этап: промежуточное представление
         printProgram(program);
 
-        cout << "\nАссемблирование успешно завершено.\n";
+        // Второй этап: машинный код
+        vector<uint8_t> machineCode = encodeProgram(program);
+
+        // Запись бинарного файла
+        writeBinary(outputFile, machineCode);
+
+        // Вывод машинного кода
+        printMachineCode(program);
+
+        cout << "\nБинарный файл успешно создан: "
+            << outputFile << '\n';
+
+        cout << "Ассемблирование успешно завершено.\n";
     }
     catch (const exception& e)
     {
